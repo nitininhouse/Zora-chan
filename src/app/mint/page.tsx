@@ -10,6 +10,7 @@ import { useWalletClient, usePublicClient } from "wagmi";
 
 import { base } from "viem/chains";
 import { pinataClient } from "@/utils/ipfs/client-config";
+import { validateMintForm } from "@/lib/validation";
 
 const registryAbi = [
   "function registerCoin(address coin) external"
@@ -275,30 +276,7 @@ const MangaCharacterMint: React.FC = () => {
   };
 
   const validateForm = (): boolean => {
-    const newErrors: Errors = {};
-
-    if (!formData.name.trim()) {
-      newErrors.name = 'Character name is required';
-    }
-
-    if (!formData.symbol.trim()) {
-      newErrors.symbol = 'Symbol is required';
-    } else if (!/^[A-Z]{3,6}$/.test(formData.symbol)) {
-      newErrors.symbol = 'Symbol must be 3-6 uppercase letters';
-    }
-
-    if (!formData.description.trim()) {
-      newErrors.description = 'Character description is required';
-    }
-
-    if (!formData.payoutRecipient.trim()) {
-      newErrors.payoutRecipient = 'Payout recipient address is required';
-    }
-
-    if (!artwork) {
-      newErrors.artwork = 'Character artwork is required';
-    }
-
+    const newErrors = validateMintForm(formData, artwork !== null);
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };

@@ -105,6 +105,25 @@
 
 ---
 
+## 🛠️ Development & Contributing
+
+```bash
+npm install
+npm run dev        # start the dev server
+npm test           # run the Vitest unit suite
+npm run lint       # ESLint
+npm run typecheck  # TypeScript check
+npm run docs       # generate API docs (TypeDoc) into docs/api
+```
+
+Every pull request runs lint, typecheck, tests, and a production build in CI.
+Pushing a `v*.*.*` tag verifies the release, publishes generated API docs to
+GitHub Pages, and triggers the automated deployment. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for setup, testing conventions, and the
+release process.
+
+---
+
 ## 📚 Documentation & References
 
 - [Zora Coins SDK Docs](https://docs.zora.co/coins/sdk/)
