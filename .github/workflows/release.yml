@@ -10,7 +10,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-pages
   cancel-in-progress: false
 
 jobs:
@@ -64,6 +64,12 @@ jobs:
       - name: Package documentation
         run: tar -czf docs-api.tar.gz -C docs api
 
+      - name: Upload documentation archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-api
+          path: docs-api.tar.gz
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
@@ -74,23 +80,45 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-      - name: Publish GitHub release with documentation
-        uses: softprops/action-gh-release@v2
-        with:
-          files: docs-api.tar.gz
-          generate_release_notes: true
-
   deploy:
     name: Deploy application
-    needs: verify
+    needs: [verify, docs]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: Trigger production deployment
         env:
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
           if [ -z "$VERCEL_DEPLOY_HOOK_URL" ]; then
-            echo "VERCEL_DEPLOY_HOOK_URL secret is not configured; skipping application deployment."
-            exit 0
+            echo "VERCEL_DEPLOY_HOOK_URL secret is not configured; refusing to deploy." >&2
+            exit 1
           fi
-          curl -fsS -X POST "$VERCEL_DEPLOY_HOOK_URL"
+
+          git fetch --quiet origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "main branch does not point to the tagged commit $(git rev-parse --short HEAD); refusing to deploy unverified code." >&2
+            exit 1
+          fi
+
+          curl -fsS --connect-timeout 10 --max-time 300 -X POST "$VERCEL_DEPLOY_HOOK_URL"
+
+  release:
+    name: Publish GitHub release with documentation
+    needs: [verify, docs, deploy]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download documentation archive
+        uses: actions/download-artifact@v4
+        with:
+          name: docs-api
+          path: .
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: docs-api.tar.gz
+          generate_release_notes: true

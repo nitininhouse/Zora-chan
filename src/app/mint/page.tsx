@@ -11,6 +11,7 @@ import { useWalletClient, usePublicClient } from "wagmi";
 import { base } from "viem/chains";
 import { pinataClient } from "@/utils/ipfs/client-config";
 import { validateMintForm } from "@/lib/validation";
+import { handleInputChange } from "@/utils/handler/handleinputchange";
 
 const registryAbi = [
   "function registerCoin(address coin) external"
@@ -102,21 +103,6 @@ const MangaCharacterMint: React.FC = () => {
 
 
 
-
-  const handleInputChange = (field: keyof FormData, value: string): void => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }));
-
-    
-    if (errors[field]) {
-      setErrors(prev => ({
-        ...prev,
-        [field]: null
-      }));
-    }
-  };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const file = e.target.files?.[0];
@@ -435,7 +421,7 @@ const MangaCharacterMint: React.FC = () => {
                     <input
                       type="text"
                       value={formData.name}
-                      onChange={(e) => handleInputChange('name', e.target.value)}
+                      onChange={(e) => handleInputChange('name', e.target.value, setFormData, errors, setErrors)}
                       className={`w-full px-4 py-3 border-4 ${errors.name ? 'border-red-500' : 'border-black'} font-bold text-lg focus:outline-none focus:ring-4 focus:ring-yellow-300`}
                       placeholder="e.g., Miyu Sakura"
                     />
@@ -447,7 +433,7 @@ const MangaCharacterMint: React.FC = () => {
                     <input
                       type="text"
                       value={formData.symbol}
-                      onChange={(e) => handleInputChange('symbol', e.target.value.toUpperCase())}
+                      onChange={(e) => handleInputChange('symbol', e.target.value.toUpperCase(), setFormData, errors, setErrors)}
                       className={`w-full px-4 py-3 border-4 ${errors.symbol ? 'border-red-500' : 'border-black'} font-bold text-lg focus:outline-none focus:ring-4 focus:ring-yellow-300`}
                       placeholder="e.g., MIYU"
                       maxLength={6}
@@ -460,7 +446,7 @@ const MangaCharacterMint: React.FC = () => {
                   <label className="block text-lg font-black mb-2 uppercase">Character Description</label>
                   <textarea
                     value={formData.description}
-                    onChange={(e) => handleInputChange('description', e.target.value)}
+                    onChange={(e) => handleInputChange('description', e.target.value, setFormData, errors, setErrors)}
                     className={`w-full px-4 py-3 border-4 ${errors.description ? 'border-red-500' : 'border-black'} font-bold text-lg focus:outline-none focus:ring-4 focus:ring-yellow-300 h-32`}
                     placeholder="Tell us about your character's background, personality, and role in the manga..."
                   />
@@ -481,7 +467,7 @@ const MangaCharacterMint: React.FC = () => {
                   <input
                     type="text"
                     value={formData.payoutRecipient}
-                    onChange={(e) => handleInputChange('payoutRecipient', e.target.value)}
+                    onChange={(e) => handleInputChange('payoutRecipient', e.target.value, setFormData, errors, setErrors)}
                     className={`w-full px-4 py-3 border-4 ${errors.payoutRecipient ? 'border-red-500' : 'border-black'} font-bold text-lg focus:outline-none focus:ring-4 focus:ring-yellow-300`}
                     placeholder="0x..."
                   />
@@ -493,7 +479,7 @@ const MangaCharacterMint: React.FC = () => {
                   <input
                     type="text"
                     value={formData.platformReferrer}
-                    onChange={(e) => handleInputChange('platformReferrer', e.target.value)}
+                    onChange={(e) => handleInputChange('platformReferrer', e.target.value, setFormData, errors, setErrors)}
                     className="w-full px-4 py-3 border-4 border-black font-bold text-lg focus:outline-none focus:ring-4 focus:ring-yellow-300"
                     placeholder="0x... (optional)"
                   />
@@ -505,7 +491,7 @@ const MangaCharacterMint: React.FC = () => {
                     type="number"
                     step="0.001"
                     value={formData.initialPurchaseAmount}
-                    onChange={(e) => handleInputChange('initialPurchaseAmount', e.target.value)}
+                    onChange={(e) => handleInputChange('initialPurchaseAmount', e.target.value, setFormData, errors, setErrors)}
                     className="w-full px-4 py-3 border-4 border-black font-bold text-lg focus:outline-none focus:ring-4 focus:ring-yellow-300"
                     placeholder="0.01"
                   />
@@ -631,7 +617,7 @@ const MangaCharacterMint: React.FC = () => {
                   <input
                     type="text"
                     value={formData.storyArc}
-                    onChange={(e) => handleInputChange('storyArc', e.target.value)}
+                    onChange={(e) => handleInputChange('storyArc', e.target.value, setFormData, errors, setErrors)}
                     className="w-full px-4 py-3 border-4 border-black font-bold text-lg focus:outline-none focus:ring-4 focus:ring-yellow-300"
                     placeholder="e.g., Chapter 1: The Beginning"
                   />
