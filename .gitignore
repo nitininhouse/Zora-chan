@@ -20,6 +20,9 @@
 # production
 /build
 
+# generated documentation
+/docs
+
 # misc
 .DS_Store
 *.pem

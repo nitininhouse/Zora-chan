@@ -1,0 +1,1 @@
+{"$schema": "https://typedoc.org/schema.json", "entryPointStrategy": "expand", "entryPoints": ["src"], "exclude": ["**/*.test.ts", "**/*.test.tsx"], "excludeInternal": true, "excludePrivate": true, "name": "Zora-chan API Documentation", "out": "docs/api", "readme": "README.md", "skipErrorChecking": true}
